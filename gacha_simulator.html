@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🐾 Paw Gacha — Chibi Animal Summoner</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap');
+
+    :root {
+      --common:    #a8d8a8;
+      --rare:      #74b9ff;
+      --epic:      #a29bfe;
+      --legendary: #fdcb6e;
+      --bg:        #fff0f6;
+      --card-bg:   #ffffff;
+      --pink:      #ff6b9d;
+      --pink-dark: #e0527f;
+      --text:      #4a3f55;
+      --shadow:    rgba(255,107,157,0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255,182,193,0.35) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(174,174,255,0.25) 0%, transparent 40%);
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--pink);
+      text-shadow: 2px 3px 0 rgba(255,107,157,0.2);
+      letter-spacing: -0.5px;
+    }
+    header p {
+      font-size: 1rem;
+      color: #b07fa0;
+      margin-top: 4px;
+    }
+
+    /* ── CURRENCY BAR ── */
+    .currency-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: white;
+      border-radius: 50px;
+      padding: 10px 24px;
+      box-shadow: 0 4px 18px var(--shadow);
+      margin-bottom: 28px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .currency-bar .gem { color: #a29bfe; }
+    .currency-bar .coin { color: #f9ca24; }
+    .btn-add {
+      background: linear-gradient(135deg,#a29bfe,#6c5ce7);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: opacity .2s;
+    }
+    .btn-add:hover { opacity: 0.85; }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      max-width: 1100px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ── BANNER / GACHA PANEL ── */
+    .gacha-panel {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 6px 30px var(--shadow);
+      flex: 0 0 420px;
+      min-width: 320px;
+    }
+    .banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      height: 180px;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f, #ffeaa7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .banner-animals {
+      font-size: 3.2rem;
+      letter-spacing: 8px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+    }
+    .banner-label {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--legendary);
+      color: #7d5a00;
+      border-radius: 50px;
+      padding: 4px 14px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    .rates-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .rate-chip {
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: white;
+    }
+    .rate-chip.common    { background: #27ae60; }
+    .rate-chip.rare      { background: #2980b9; }
+    .rate-chip.epic      { background: #8e44ad; }
+    .rate-chip.legendary { background: #e17055; }
+
+    .pull-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    .pull-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .pull-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--shadow); }
+    .pull-btn:active { transform: translateY(0); }
+    .pull-btn.single {
+      background: linear-gradient(135deg, #fd79a8, var(--pink));
+      color: white;
+    }
+    .pull-btn.ten {
+      background: linear-gradient(135deg, #fdcb6e, #e17055);
+      color: white;
+    }
+    .pull-btn .cost { font-size: 0.78rem; font-weight: 600; opacity: 0.9; }
+
+    /* ── PITY METER ── */
+    .pity-section {
+      margin-top: 20px;
+      background: #fff8fe;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .pity-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #b07fa0;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pity-bar-wrap {
+      background: #f0e0f0;
+      border-radius: 50px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .pity-bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #a29bfe, #6c5ce7);
+      transition: width 0.5s ease;
+    }
+
+    /* ── RESULT AREA ── */
+    .result-area {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    /* Pull animation overlay */
+    #pull-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,240,246,0.92);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+    #pull-overlay.active { display: flex; }
+    .pull-sparkles {
+      font-size: 5rem;
+      animation: spin-pop 0.6s ease forwards;
+    }
+    @keyframes spin-pop {
+      0%   { transform: scale(0) rotate(-180deg); opacity: 0; }
+      70%  { transform: scale(1.2) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .pull-overlay-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      max-width: 700px;
+      padding: 10px;
+    }
+    .overlay-card {
+      width: 95px;
+      border-radius: 16px;
+      padding: 14px 8px 10px;
+      text-align: center;
+      animation: card-drop 0.4s ease both;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      cursor: default;
+      position: relative;
+    }
+    @keyframes card-drop {
+      from { opacity: 0; transform: translateY(-30px) scale(0.7); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .overlay-card:nth-child(1)  { animation-delay: 0.05s; }
+    .overlay-card:nth-child(2)  { animation-delay: 0.10s; }
+    .overlay-card:nth-child(3)  { animation-delay: 0.15s; }
+    .overlay-card:nth-child(4)  { animation-delay: 0.20s; }
+    .overlay-card:nth-child(5)  { animation-delay: 0.25s; }
+    .overlay-card:nth-child(6)  { animation-delay: 0.30s; }
+    .overlay-card:nth-child(7)  { animation-delay: 0.35s; }
+    .overlay-card:nth-child(8)  { animation-delay: 0.40s; }
+    .overlay-card:nth-child(9)  { animation-delay: 0.45s; }
+    .overlay-card:nth-child(10) { animation-delay: 0.50s; }
+    .overlay-card.common    { background: linear-gradient(160deg, #d8f5d8, #a8d8a8); }
+    .overlay-card.rare      { background: linear-gradient(160deg, #d6eeff, #74b9ff); }
+    .overlay-card.epic      { background: linear-gradient(160deg, #e0ddff, #a29bfe); }
+    .overlay-card.legendary { background: linear-gradient(160deg, #fff3cd, #fdcb6e); box-shadow: 0 0 20px rgba(253,203,110,0.6); }
+    .overlay-card .animal-emoji { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+    .overlay-card .animal-name  { font-size: 0.7rem; font-weight: 700; color: #4a3f55; }
+    .overlay-card .rarity-star  { font-size: 0.65rem; }
+    .new-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: var(--pink); color: white;
+      border-radius: 50px; font-size: 0.55rem;
+      font-weight: 900; padding: 2px 6px;
+    }
+
+    .btn-close-overlay {
+      margin-top: 10px;
+      background: var(--pink);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 36px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-close-overlay:hover { opacity: 0.85; }
+
+    /* ── COLLECTION PANEL ── */
+    .collection-panel {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 6px 30px var(--shadow);
+      flex: 0 0 340px;
+      min-width: 280px;
+    }
+    .panel-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .coll-card {
+      border-radius: 12px;
+      padding: 10px 4px 8px;
+      text-align: center;
+      opacity: 0.2;
+      transition: opacity .3s, transform .3s;
+      position: relative;
+    }
+    .coll-card.owned { opacity: 1; }
+    .coll-card.owned:hover { transform: scale(1.07); }
+    .coll-card.common    { background: linear-gradient(160deg, #d8f5d8, #a8d8a8); }
+    .coll-card.rare      { background: linear-gradient(160deg, #d6eeff, #74b9ff); }
+    .coll-card.epic      { background: linear-gradient(160deg, #e0ddff, #a29bfe); }
+    .coll-card.legendary { background: linear-gradient(160deg, #fff3cd, #fdcb6e); }
+    .coll-card .c-emoji { font-size: 1.6rem; display: block; }
+    .coll-card .c-count {
+      position: absolute; top: -4px; right: -4px;
+      background: var(--pink); color: white;
+      border-radius: 50%; width: 18px; height: 18px;
+      font-size: 0.6rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .coll-card .c-name { font-size: 0.58rem; font-weight: 700; color: #4a3f55; margin-top: 3px; }
+
+    /* ── STATS PANEL ── */
+    .stats-panel {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 6px 30px var(--shadow);
+      width: 100%;
+      max-width: 1100px;
+      margin-top: 24px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .stat-item {
+      background: #fff8fe;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-item .val { font-size: 1.6rem; font-weight: 900; }
+    .stat-item .lbl { font-size: 0.75rem; color: #b07fa0; font-weight: 600; }
+    .stat-item.common    .val { color: #27ae60; }
+    .stat-item.rare      .val { color: #2980b9; }
+    .stat-item.epic      .val { color: #8e44ad; }
+    .stat-item.legendary .val { color: #e17055; }
+    .stat-item.total     .val { color: var(--pink); }
+
+    /* ── HISTORY ── */
+    .history-wrap { margin-top: 14px; max-height: 160px; overflow-y: auto; }
+    .history-entry {
+      display: flex; gap: 8px; align-items: center;
+      padding: 6px 10px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .history-entry.legendary { background: #fff3cd; }
+    .history-entry.epic      { background: #ede7ff; }
+    .history-entry.rare      { background: #deedff; }
+    .history-entry.common    { background: #edf7ed; }
+    .history-entry .h-time { color: #b07fa0; font-size: 0.72rem; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #f0b8d0; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐾 Paw Gacha</h1>
+  <p>Summon adorable chibi companions!</p>
+</header>
+
+<!-- Currency -->
+<div class="currency-bar">
+  <span>💎 <span id="gems">1500</span> Gems</span>
+  <span>🪙 <span id="coins">3000</span> Coins</span>
+  <button class="btn-add" onclick="addResources()">+ Top Up</button>
+</div>
+
+<div class="main">
+
+  <!-- GACHA PANEL -->
+  <div class="gacha-panel">
+    <div class="banner">
+      <div class="banner-label">✨ FEATURED</div>
+      <div class="banner-animals">🐱🐶🐰🦊🐸</div>
+    </div>
+
+    <div class="rates-row">
+      <div class="rate-chip common">⭐ Common 60%</div>
+      <div class="rate-chip rare">⭐⭐ Rare 28%</div>
+      <div class="rate-chip epic">⭐⭐⭐ Epic 10%</div>
+      <div class="rate-chip legendary">⭐⭐⭐⭐ Legend 2%</div>
+    </div>
+
+    <div class="pull-buttons">
+      <button class="pull-btn single" onclick="doPull(1)">
+        🐾 Single Pull
+        <span class="cost">💎 160 Gems</span>
+      </button>
+      <button class="pull-btn ten" onclick="doPull(10)">
+        🌟 ×10 Pull
+        <span class="cost">💎 1440 Gems (10% off!)</span>
+      </button>
+    </div>
+
+    <!-- Pity meter -->
+    <div class="pity-section">
+      <div class="pity-label">
+        <span>✨ Pity Progress (Legendary guaranteed at 90)</span>
+        <span id="pity-count">0 / 90</span>
+      </div>
+      <div class="pity-bar-wrap">
+        <div class="pity-bar-fill" id="pity-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLECTION PANEL -->
+  <div class="collection-panel">
+    <div class="panel-title">📖 My Collection <span style="font-size:.85rem;color:#b07fa0;font-weight:600;" id="coll-count">(0/20)</span></div>
+    <div class="collection-grid" id="collection-grid"></div>
+  </div>
+
+</div>
+
+<!-- STATS + HISTORY -->
+<div class="stats-panel">
+  <div class="panel-title">📊 Pull Statistics</div>
+  <div class="stats-grid">
+    <div class="stat-item total">
+      <div class="val" id="s-total">0</div>
+      <div class="lbl">Total Pulls</div>
+    </div>
+    <div class="stat-item common">
+      <div class="val" id="s-common">0</div>
+      <div class="lbl">⭐ Common</div>
+    </div>
+    <div class="stat-item rare">
+      <div class="val" id="s-rare">0</div>
+      <div class="lbl">⭐⭐ Rare</div>
+    </div>
+    <div class="stat-item epic">
+      <div class="val" id="s-epic">0</div>
+      <div class="lbl">⭐⭐⭐ Epic</div>
+    </div>
+    <div class="stat-item legendary">
+      <div class="val" id="s-legendary">0</div>
+      <div class="lbl">⭐⭐⭐⭐ Legendary</div>
+    </div>
+  </div>
+  <div class="panel-title" style="margin-top:20px;">📜 Recent Pulls</div>
+  <div class="history-wrap" id="history-wrap"></div>
+</div>
+
+<!-- PULL OVERLAY -->
+<div id="pull-overlay">
+  <div class="pull-sparkles" id="overlay-sparkle">✨</div>
+  <div class="pull-overlay-cards" id="overlay-cards"></div>
+  <button class="btn-close-overlay" onclick="closeOverlay()">Claim! 🐾</button>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const ANIMALS = [
+  // Common (60%)
+  { id:'c1', name:'Pudding Cat',   emoji:'🐱', rarity:'common',    stars:'⭐' },
+  { id:'c2', name:'Boba Bunny',    emoji:'🐰', rarity:'common',    stars:'⭐' },
+  { id:'c3', name:'Mochi Hamster', emoji:'🐹', rarity:'common',    stars:'⭐' },
+  { id:'c4', name:'Daisy Chick',   emoji:'🐥', rarity:'common',    stars:'⭐' },
+  { id:'c5', name:'Cotton Sheep',  emoji:'🐑', rarity:'common',    stars:'⭐' },
+  { id:'c6', name:'Pebble Penguin',emoji:'🐧', rarity:'common',    stars:'⭐' },
+  // Rare (28%)
+  { id:'r1', name:'Storm Puppy',   emoji:'🐶', rarity:'rare',      stars:'⭐⭐' },
+  { id:'r2', name:'Coral Axolotl', emoji:'🦎', rarity:'rare',      stars:'⭐⭐' },
+  { id:'r3', name:'Mint Frog',     emoji:'🐸', rarity:'rare',      stars:'⭐⭐' },
+  { id:'r4', name:'Berry Owl',     emoji:'🦉', rarity:'rare',      stars:'⭐⭐' },
+  { id:'r5', name:'Indigo Bunny',  emoji:'🐇', rarity:'rare',      stars:'⭐⭐' },
+  { id:'r6', name:'Sakura Deer',   emoji:'🦌', rarity:'rare',      stars:'⭐⭐' },
+  // Epic (10%)
+  { id:'e1', name:'Luna Fox',      emoji:'🦊', rarity:'epic',      stars:'⭐⭐⭐' },
+  { id:'e2', name:'Cosmo Capybara',emoji:'🦫', rarity:'epic',      stars:'⭐⭐⭐' },
+  { id:'e3', name:'Volt Hedgehog', emoji:'🦔', rarity:'epic',      stars:'⭐⭐⭐' },
+  { id:'e4', name:'Aurora Bunny',  emoji:'🐰', rarity:'epic',      stars:'⭐⭐⭐' },
+  // Legendary (2%)
+  { id:'l1', name:'Celestial Cat', emoji:'🐱', rarity:'legendary', stars:'⭐⭐⭐⭐' },
+  { id:'l2', name:'Mythic Dragon', emoji:'🐲', rarity:'legendary', stars:'⭐⭐⭐⭐' },
+  { id:'l3', name:'Stardust Panda',emoji:'🐼', rarity:'legendary', stars:'⭐⭐⭐⭐' },
+  { id:'l4', name:'Phoenix Cub',   emoji:'🦅', rarity:'legendary', stars:'⭐⭐⭐⭐' },
+];
+
+const POOL = {
+  common:    ANIMALS.filter(a => a.rarity === 'common'),
+  rare:      ANIMALS.filter(a => a.rarity === 'rare'),
+  epic:      ANIMALS.filter(a => a.rarity === 'epic'),
+  legendary: ANIMALS.filter(a => a.rarity === 'legendary'),
+};
+
+// State
+let gems = 1500, coins = 3000;
+let pity = 0;
+let stats = { total:0, common:0, rare:0, epic:0, legendary:0 };
+let owned = {}; // id → count
+let history = [];
+
+const PITY_MAX = 90;
+const SINGLE_COST = 160;
+const TEN_COST = 1440;
+
+// ─── GACHA ENGINE ────────────────────────────────────────────────────────────
+function rollRarity(forceLegendary) {
+  if (forceLegendary) return 'legendary';
+  const r = Math.random() * 100;
+  if (r < 2)  return 'legendary';
+  if (r < 12) return 'epic';
+  if (r < 40) return 'rare';
+  return 'common';
+}
+
+function pickFromPool(rarity) {
+  const pool = POOL[rarity];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function pullOnce(guaranteeLegendary) {
+  pity++;
+  const force = guaranteeLegendary || pity >= PITY_MAX;
+  const rarity = rollRarity(force);
+  if (rarity === 'legendary') pity = 0;
+  return pickFromPool(rarity);
+}
+
+// ─── PULL FLOW ───────────────────────────────────────────────────────────────
+function doPull(count) {
+  const cost = count === 1 ? SINGLE_COST : TEN_COST;
+  if (gems < cost) {
+    alert('Not enough gems! Tap "+ Top Up" to get more 💎');
+    return;
+  }
+  gems -= cost;
+  document.getElementById('gems').textContent = gems;
+
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    results.push(pullOnce(false));
+  }
+  // Register pulls
+  results.forEach(a => {
+    stats.total++;
+    stats[a.rarity]++;
+    owned[a.id] = (owned[a.id] || 0) + 1;
+    history.unshift({ animal: a, time: new Date().toLocaleTimeString() });
+  });
+  if (history.length > 50) history = history.slice(0, 50);
+
+  showOverlay(results);
+  updateUI();
+}
+
+// ─── OVERLAY ─────────────────────────────────────────────────────────────────
+function showOverlay(results) {
+  const overlay = document.getElementById('pull-overlay');
+  const cards   = document.getElementById('overlay-cards');
+  const sparkle = document.getElementById('overlay-sparkle');
+  cards.innerHTML = '';
+
+  const hasLegendary = results.some(a => a.rarity === 'legendary');
+  sparkle.textContent = hasLegendary ? '🌟✨🌟' : '✨';
+
+  results.forEach(a => {
+    const isNew = owned[a.id] === 1;
+    const div = document.createElement('div');
+    div.className = `overlay-card ${a.rarity}`;
+    div.innerHTML = `
+      ${isNew ? '<div class="new-badge">NEW!</div>' : ''}
+      <span class="animal-emoji">${a.emoji}</span>
+      <div class="animal-name">${a.name}</div>
+      <div class="rarity-star">${a.stars}</div>
+    `;
+    cards.appendChild(div);
+  });
+
+  overlay.classList.add('active');
+}
+
+function closeOverlay() {
+  document.getElementById('pull-overlay').classList.remove('active');
+}
+
+// ─── UI UPDATE ───────────────────────────────────────────────────────────────
+function updateUI() {
+  // Stats
+  document.getElementById('s-total').textContent    = stats.total;
+  document.getElementById('s-common').textContent   = stats.common;
+  document.getElementById('s-rare').textContent     = stats.rare;
+  document.getElementById('s-epic').textContent     = stats.epic;
+  document.getElementById('s-legendary').textContent= stats.legendary;
+
+  // Pity
+  document.getElementById('pity-count').textContent = `${pity} / ${PITY_MAX}`;
+  document.getElementById('pity-bar').style.width   = `${(pity / PITY_MAX) * 100}%`;
+
+  // Collection
+  const grid = document.getElementById('collection-grid');
+  grid.innerHTML = '';
+  let ownedCount = 0;
+  ANIMALS.forEach(a => {
+    const cnt = owned[a.id] || 0;
+    if (cnt > 0) ownedCount++;
+    const div = document.createElement('div');
+    div.className = `coll-card ${a.rarity} ${cnt > 0 ? 'owned' : ''}`;
+    div.title = `${a.name} (${a.rarity}) — ×${cnt}`;
+    div.innerHTML = `
+      ${cnt > 0 ? `<div class="c-count">×${cnt}</div>` : ''}
+      <span class="c-emoji">${a.emoji}</span>
+      <div class="c-name">${a.name}</div>
+    `;
+    grid.appendChild(div);
+  });
+  document.getElementById('coll-count').textContent = `(${ownedCount}/${ANIMALS.length})`;
+
+  // History
+  const hw = document.getElementById('history-wrap');
+  hw.innerHTML = history.slice(0, 20).map(h => `
+    <div class="history-entry ${h.animal.rarity}">
+      <span>${h.animal.emoji}</span>
+      <span>${h.animal.name}</span>
+      <span>${h.animal.stars}</span>
+      <span class="h-time" style="margin-left:auto">${h.time}</span>
+    </div>
+  `).join('');
+}
+
+function addResources() {
+  gems  += 1000;
+  coins += 2000;
+  document.getElementById('gems').textContent  = gems;
+  document.getElementById('coins').textContent = coins;
+}
+
+// Init
+updateUI();
+</script>
+</body>
+</html>
